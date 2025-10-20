@@ -1,0 +1,50 @@
+{ pkgs, ... }: {
+  # Channel to use
+  channel = "stable-24.05"; # or "unstable"
+
+  # Development environment packages
+  packages = with pkgs; [
+    unzip
+    openssh
+    git
+    qemu_kvm
+    sudo
+    cdrkit
+    cloud-utils
+    qemu
+    mesa # لإضافة مكتبات OpenGL البرمجية (Software)
+  ];
+
+  # Environment variables
+  env = {
+    EDITOR = "nano";
+
+    # ✅ تعطيل OpenGL في QEMU وفرض الوضع البرمجي
+    LIBGL_ALWAYS_SOFTWARE = "1";
+    QEMU_DISPLAY = "gtk,gl=off";
+  };
+
+  idx = {
+    # Extensions from https://open-vsx.org
+    extensions = [
+      "Dart-Code.flutter"
+      "Dart-Code.dart-code"
+    ];
+
+    workspace = {
+      onCreate = { };
+      onStart = {
+        # ✅ تعديل إضافي: نضيف alias لتشغيل QEMU بدون OpenGL
+        shellHook = ''
+          alias qemu-system-x86_64="qemu-system-x86_64 -display gtk,gl=off"
+          export LIBGL_ALWAYS_SOFTWARE=1
+        '';
+      };
+    };
+
+    # Disable IDX previews (saves GPU overhead)
+    previews = {
+      enable = false;
+    };
+  };
+}
